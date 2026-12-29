@@ -1,87 +1,30 @@
-# taf-vep
+# Ensembl Variant Effect Predictor (VEP)
 
-Ensembl Variant Effect Predictor **116.3**, TAFFISH release **116.3-r1**.
-Annotate variants with VEP, run its packaged CLI helpers, or view its text
-statistics in an independent standalone offline HTML page.
+Ensembl Variant Effect Predictor (VEP) annotates sequence variants with their predicted effects on genes and transcripts.
 
-## Identity and upstream scope
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-| Identity | Value |
-| --- | --- |
-| Upstream tag | `release/116.3` |
-| Source commit | `f479099e2a9cd86887a48cf5c293fd7a208ddfb9` |
-| Fixed commit archive SHA-256 | `401c50c126e04254ec34993fe5a3c0ba122fa3631114135b1dd5d3ef889f5d42` |
-| Official base OCI index | `sha256:2a46b0ba4ac544a87136aad92af92050ccbbf09098c1ce306d7e88ef7ed19aa3` |
-| Cache / Ensembl API generation | `116`, not `116.3` |
-| Native platforms | `linux/amd64`, `linux/arm64` |
-| App image | `ghcr.io/taffish/vep:116.3-r1` |
+**TAFFISH Tool** · `vep` · `116.3-r1` · [Upstream](https://www.ensembl.org/info/docs/tools/vep/index.html) · [TAFFISH Hub](https://taffish.github.io/en/apps/vep/116.3-r1/)
 
-The image extends the pinned official VEP image, preserving upstream annotation
-code and packaged plugins. Build and runtime checks compare core CLI files,
-modules and LICENSE against a SHA-256 inventory from the fixed official source.
-No upstream scientific algorithm is patched. This release includes upstream fixes
-for allele-frequency matching/zero values, ncRNA_gene GFF records and custom VCF
-annotations after 3-prime shifting.
-[Upstream release](https://github.com/Ensembl/ensembl-vep/releases/tag/release/116.3).
+**[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
-VEP, filter_vep, Haplosaurus, Variant Recoder, INSTALL.pl and convert_cache.pl
-remain callable through automatic command mode. INSTALL.pl remains unmodified;
-TAFFISH resource helpers add persistent acquisition, verification and sharing.
-The official image excludes the LoF plugin; it is not silently advertised here.
-Optional plugins retain their own data, dependency, assembly and license needs.
-The hosted Ensembl web interface and REST API are external services, not local
-servers bundled by this app; their network availability is not guaranteed.
+## Installation
 
-## Usage
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
 
-Install this immutable app release: `taf install vep 116.3-r1`.
-Installed-user help: `taf-vep --help`. Upstream help: `taf-vep -- --help`.
-VEP itself has no standalone `--version`; its help identifies 116.3.
+Container platforms: `linux/amd64`, `linux/arm64`.
+
+> **Before installation:** Check the [component and data terms](#license-and-citation) for this release. The packaging license does not replace those terms.
 
 ```sh
-export TAFFISH_CONTAINER_BACKEND=docker  # or podman / apptainer
-taf-vep -- --gff genes.gff3.gz --fasta genome.fa.gz --format vcf --vcf \
-  --stats_text --stats_file statistics.txt -i variants.vcf -o annotated.vcf
-taf-vep filter_vep --format vcf -i annotated.vcf -o missense.vcf \
-  --filter "'Consequence is missense_variant'"
-taf-vep vep-stats-view --input statistics.txt --output statistics.html
+taf update
+taf install vep 116.3-r1
 ```
 
-Inputs may be VCF, VEP text, HGVS/identifier/coordinate forms, or custom indexed
-GFF3/GTF plus FASTA. Outputs include VEP text, annotated VCF/CSQ, JSON, statistics
-and warnings. Use new output names by default. VEP overwrites only when
-`--force_overwrite` is requested; the viewer uses `--force`.
-Keep inputs/reference data readable and output directories writable.
+## Data and Databases
 
-The current TAFFISH automatic command mode requires literal quotes for values
-containing spaces: `--title "'My VEP statistics'"` or
-`--output "'report with spaces.html'"`. This is a wrapper argument boundary,
-not a VEP input-format change. Resource root paths must not contain spaces,
-quotes, colons or control characters.
-
-## Static statistics viewer
-
-VEP's original HTML contains legacy online Google Charts and remote logos.
-It is preserved, but is not an offline visualization contract. For offline work
-request upstream `--stats_text --stats_file statistics.txt`, then invoke
-`vep-stats-view`. The helper adds a local, standalone HTML presentation and
-does not modify annotation output or upstream HTML.
-
-It preserves every original section, row, label and value; numeric two-column
-sections are also shown as horizontal bars in upstream order. Bars use a zero
-baseline and a per-section maximum, not a cross-section or percentage scale.
-Counts of variants and transcript consequences do not necessarily share a
-denominator. Original TXT download is byte-identical to the input, with its
-SHA-256 displayed. This viewer is not scientific validation or a diagnostic tool.
-
-The page needs no JavaScript, CDN, font download, service, port, GPU or display.
-Native HTML navigation/details and an original-data download work from file://.
-The same generation commands apply to Docker, Podman and Apptainer by selecting
-`TAFFISH_CONTAINER_BACKEND`; copy the resulting HTML to a local browser if
-analysis ran on SSH. No noVNC/service lifecycle is applicable. Reports may contain
-sample metadata, paths and command arguments; apply your normal access policy.
-
-## Cache and FASTA resources
+<details>
+<summary>Cache and FASTA resources</summary>
 
 The smallest managed unit is one explicit cache-116 species/assembly plus its
 matching reference FASTA, e.g. `homo_sapiens--GRCh38`.
@@ -155,7 +98,7 @@ and inventory SHA-256. A ready marker is written only after successful checks.
 `--verify-root /opt/taffish/vep-cache --species ... --assembly ...` performs full
 read-only validation without lock, chmod or a free-space requirement.
 
-### Personal and system-wide reuse
+#### Personal and system-wide reuse
 
 Administrators can prepare either /usr/local/share/taffish/databases/vep or
 /opt/taffish/databases/vep once, using the same explicit install-root variable.
@@ -189,7 +132,10 @@ TAFFISH_CONTAINER_BACKEND=apptainer TAFFISH_VEP_AUTO_MOUNT=0 \
 Apptainer requires a native Linux host; it is not a macOS runtime.
 Automatic Docker/Podman execution uses the caller's UID; Podman also uses keep-id.
 
-## Plugin data, models and custom references
+</details>
+
+<details>
+<summary>Plugin data, models and custom references</summary>
 
 External plugin resources are separate from VEP cache/API identity. This app does
 not load a GPU model; AlphaMissense uses precomputed scores. Public mechanical
@@ -250,7 +196,125 @@ tiny fixtures or one representative member.
 [CADD plugin](https://github.com/Ensembl/VEP_plugins/blob/release/116/CADD.pm),
 [Ensembl data terms](https://www.ensembl.org/info/about/legal/disclaimer.html).
 
-## Runtime write map and image contents
+</details>
+
+## Quick Start
+
+Use an existing VEP text statistics file `statistics.txt`. Choose a fresh HTML output path.
+
+```sh
+taf-vep-v116.3-r1 vep-stats-view --input statistics.txt --output statistics.html
+```
+
+Open `statistics.html` in a browser.
+
+## Usage
+
+Install this immutable app release: `taf install vep 116.3-r1`.
+Installed-user help: `taf-vep --help`. Upstream help: `taf-vep -- --help`.
+VEP itself has no standalone `--version`; its help identifies 116.3.
+
+```sh
+export TAFFISH_CONTAINER_BACKEND=docker  # or podman / apptainer
+taf-vep -- --gff genes.gff3.gz --fasta genome.fa.gz --format vcf --vcf \
+  --stats_text --stats_file statistics.txt -i variants.vcf -o annotated.vcf
+taf-vep filter_vep --format vcf -i annotated.vcf -o missense.vcf \
+  --filter "'Consequence is missense_variant'"
+taf-vep vep-stats-view --input statistics.txt --output statistics.html
+```
+
+Inputs may be VCF, VEP text, HGVS/identifier/coordinate forms, or custom indexed
+GFF3/GTF plus FASTA. Outputs include VEP text, annotated VCF/CSQ, JSON, statistics
+and warnings. Use new output names by default. VEP overwrites only when
+`--force_overwrite` is requested; the viewer uses `--force`.
+Keep inputs/reference data readable and output directories writable.
+
+The current TAFFISH automatic command mode requires literal quotes for values
+containing spaces: `--title "'My VEP statistics'"` or
+`--output "'report with spaces.html'"`. This is a wrapper argument boundary,
+not a VEP input-format change. Resource root paths must not contain spaces,
+quotes, colons or control characters.
+
+### Static statistics viewer
+
+VEP's original HTML contains legacy online Google Charts and remote logos.
+It is preserved, but is not an offline visualization contract. For offline work
+request upstream `--stats_text --stats_file statistics.txt`, then invoke
+`vep-stats-view`. The helper adds a local, standalone HTML presentation and
+does not modify annotation output or upstream HTML.
+
+It preserves every original section, row, label and value; numeric two-column
+sections are also shown as horizontal bars in upstream order. Bars use a zero
+baseline and a per-section maximum, not a cross-section or percentage scale.
+Counts of variants and transcript consequences do not necessarily share a
+denominator. Original TXT download is byte-identical to the input, with its
+SHA-256 displayed. This viewer is not scientific validation or a diagnostic tool.
+
+The page needs no JavaScript, CDN, font download, service, port, GPU or display.
+Native HTML navigation/details and an original-data download work from file://.
+The same generation commands apply to Docker, Podman and Apptainer by selecting
+`TAFFISH_CONTAINER_BACKEND`; copy the resulting HTML to a local browser if
+analysis ran on SSH. No noVNC/service lifecycle is applicable. Reports may contain
+sample metadata, paths and command arguments; apply your normal access policy.
+
+### TAFFISH help
+
+```sh
+taf-vep-v116.3-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/vep/116.3-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+VEP accepts VCF, VEP text and several identifier or coordinate formats. Results can include annotated VCF, JSON and separate statistics. The local viewer reads the text statistics, not the annotated VCF, and writes standalone HTML.
+
+## Technical Details
+
+Release: [v116.3-r1](https://github.com/taffish/vep/tree/v116.3-r1) · [Package manifest](https://github.com/taffish/vep/blob/e17f597bfb71f40e67a1ff30b98a473511096624/taffish.toml) · Image: `ghcr.io/taffish/vep:116.3-r1`
+
+<details>
+<summary>Package overview</summary>
+
+Ensembl Variant Effect Predictor **116.3**, TAFFISH release **116.3-r1**.
+Annotate variants with VEP, run its packaged CLI helpers, or view its text
+statistics in an independent standalone offline HTML page.
+
+</details>
+
+<details>
+<summary>Identity and upstream scope</summary>
+
+| Identity | Value |
+| --- | --- |
+| Upstream tag | `release/116.3` |
+| Source commit | `f479099e2a9cd86887a48cf5c293fd7a208ddfb9` |
+| Fixed commit archive SHA-256 | `401c50c126e04254ec34993fe5a3c0ba122fa3631114135b1dd5d3ef889f5d42` |
+| Official base OCI index | `sha256:2a46b0ba4ac544a87136aad92af92050ccbbf09098c1ce306d7e88ef7ed19aa3` |
+| Cache / Ensembl API generation | `116`, not `116.3` |
+| Native platforms | `linux/amd64`, `linux/arm64` |
+| App image | `ghcr.io/taffish/vep:116.3-r1` |
+
+The image extends the pinned official VEP image, preserving upstream annotation
+code and packaged plugins. Build and runtime checks compare core CLI files,
+modules and LICENSE against a SHA-256 inventory from the fixed official source.
+No upstream scientific algorithm is patched. This release includes upstream fixes
+for allele-frequency matching/zero values, ncRNA_gene GFF records and custom VCF
+annotations after 3-prime shifting.
+[Upstream release](https://github.com/Ensembl/ensembl-vep/releases/tag/release/116.3).
+
+VEP, filter_vep, Haplosaurus, Variant Recoder, INSTALL.pl and convert_cache.pl
+remain callable through automatic command mode. INSTALL.pl remains unmodified;
+TAFFISH resource helpers add persistent acquisition, verification and sharing.
+The official image excludes the LoF plugin; it is not silently advertised here.
+Optional plugins retain their own data, dependency, assembly and license needs.
+The hosted Ensembl web interface and REST API are external services, not local
+servers bundled by this app; their network availability is not guaranteed.
+
+</details>
+
+<details>
+<summary>Runtime write map and image contents</summary>
 
 The host working directory (wrapper's same-path bind): user outputs/statistics/warnings. Custom FASTA/GFF
 indices must exist or be generated in a writable copy. /tmp: independent smoke
@@ -266,7 +330,10 @@ removed in its installation layer. Image size/profile and any retained build
 dependencies are checked before release; later-layer deletions are not claimed as
 image slimming.
 
-## Validation and release procedure
+</details>
+
+<details>
+<summary>Validation and release procedure</summary>
 
 The 2026-10-11 candidate passed native amd64 and arm64 app-root builds. Exact
 manifest probes passed in fresh offline Docker/Podman containers (normal and
@@ -321,7 +388,7 @@ taf check
 taf build
 docker build --platform linux/arm64 -f docker/Dockerfile -t ghcr.io/taffish/vep:116.3-r1 .
 # Run exact manifest exist/tests fresh, offline; D/P read-only and actual SIF too.
-taf publish --build --release --dry-run
+taf publish --release --dry-run
 ```
 
 Both declared native platforms must use app-root context, matching the canonical
@@ -330,10 +397,20 @@ rendering or timing-sensitive GUI assertions. Final cleanup must leave only
 target/.gitkeep after the last build/wrapper/dry-run. Canonical Action is unchanged
 and byte-identical to the fresh taf new template. Publication is manual.
 
-## License and citation
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: Apache-2.0.
 
 VEP and the TAFFISH packaging use Apache-2.0; upstream dependency and resource
 licenses remain separate. Preserve upstream notices supplied in the fixed image.
 Cite McLaren et al. (2016), *The Ensembl Variant Effect Predictor*,
 Genome Biology 17:122, DOI [10.1186/s13059-016-0974-4](https://doi.org/10.1186/s13059-016-0974-4),
 PMID 27268795, plus any selected plugin/database references.
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
