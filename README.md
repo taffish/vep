@@ -8,6 +8,15 @@ Ensembl Variant Effect Predictor (VEP) annotates sequence variants with their pr
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+Ensembl Variant Effect Predictor (VEP) 116.3 defaults to `vep`. Select a helper by name after the launcher. The packaged plugins exclude LoF.
+
+- **Variant utilities** — `filter_vep` filters results. `haplo` and `variant_recoder` handle haplotypes and variant identifiers.
+- **Resources** — `vep-install-data-116` and `vep-install-plugin-data` download separate release 116 cache data and optional plugin files. The cache installer's `--force` option can replace verified data.
+- **Reports** — `vep-stats-view` turns text statistics into standalone offline HTML. VEP's original HTML uses online charts.
+- **Upstream installation tools** — `INSTALL.pl` can download files and `convert_cache.pl` converts caches. Some plugins require additional data or software.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
